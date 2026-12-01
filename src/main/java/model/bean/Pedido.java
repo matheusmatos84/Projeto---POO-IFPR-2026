@@ -14,7 +14,7 @@ public class Pedido {
     // Atributos
     private int idPedido;
     private String statusPedido;
-    private LocalDateTime dataHoraRetirada;
+    private String dataHoraRetirada;
     private String observacoes;
     private Usuario usuario; //Associação com a classe Usuario
     private Cliente cliente; //Associação com a classe Cliente
@@ -35,13 +35,13 @@ public class Pedido {
     public void setStatusPedido(String statusPedido) {
         this.statusPedido = statusPedido;
     }
-
-    public LocalDateTime getDataHoraRetirada() {
-        return dataHoraRetirada;
+    
+    public String getDataHoraRetirada() {
+        return statusPedido;
     }
 
-    public void setDataHoraRetirada(LocalDateTime dataHoraRetirada) {
-        this.dataHoraRetirada = dataHoraRetirada;
+    public void setDataHoraRetirada(String dataHoraRetirada) {
+        this.statusPedido = statusPedido;
     }
 
     public String getObservacoes() {

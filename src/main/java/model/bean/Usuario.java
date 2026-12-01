@@ -4,6 +4,8 @@
  */
 package model.bean;
 
+import java.util.Objects;
+
 /**
  *
  * @author Aluno
@@ -62,5 +64,22 @@ public class Usuario {
         return nomeUsuario;
     }
     
-    
+    /* Os dois próximos métodos abaixo servem para poder comparar o Gênero do 
+       meuFilme (na TelaFilme com os objetos de Gênero do combobox de Gênero */
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (obj == null || getClass() != obj.getClass()) {
+            return false;
+        }
+        Usuario usuario = (Usuario) obj;
+        return this.idUsuario == usuario.idUsuario; // visto que id é um identificador único para o Genero
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(idUsuario); // Utiliza o mesmo campo de comparação
+    }
 }
