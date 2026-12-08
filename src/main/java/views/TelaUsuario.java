@@ -4,49 +4,70 @@
  */
 package views;
 
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import model.bean.Usuario;
 import model.dao.UsuarioDAO;
+import javax.swing.ButtonGroup;
 
 /**
  *
  * @author Aluno
  */
 public class TelaUsuario extends javax.swing.JInternalFrame {
-private Usuario meuUsuario;
-    /**
-     * Creates new form TelaCliente
-     */
+    private Usuario meuUsuario;
+    private ButtonGroup grupoPerfil;
+
     public TelaUsuario() {
         initComponents();
+
+        // Agrupar os botões de perfil
+        grupoPerfil = new ButtonGroup();
+        grupoPerfil.add(tbtnFuncionario);
+        grupoPerfil.add(tbtnADM);
+
+        // Carregar os usuários
         preencherTabela();
         limpar();
+
+        // Evento de clique na tabela
+        tblUsuarios.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mouseClicked(MouseEvent evt) {
+                tblUsuariosMouseClicked(evt);
+            }
+        });
     }
 
-    // Metodo para limpar a tela
     public void limpar() {
         txtNome.setText("");
         txtEmail.setText("");
         txtSenha.setText("");
-        
+        grupoPerfil.clearSelection();
+
         tblUsuarios.clearSelection();
         btnSalvar.setEnabled(true);
         btnEditar.setEnabled(false);
         btnExcluir.setEnabled(false);
+        meuUsuario = null;
     }
-    
-    public void preencherTabela(){
-        DefaultTableModel dtm = (DefaultTableModel) tblUsuarios.getModel();
+
+    // Preencher tabela
+    public void preencherTabela() {
+        DefaultTableModel dtm =
+                (DefaultTableModel) tblUsuarios.getModel();
         dtm.setRowCount(0);
+
         UsuarioDAO dao = new UsuarioDAO();
         
-        for(Usuario u : dao.read()){
+        for (Usuario u : dao.read()) {
             dtm.addRow(new Object[]{
                 u.getIdUsuario(),
                 u.getNomeUsuario(),
                 u.getEmailUsuario(),
-                u.getSenhaUsuario()
+                u.getPerfilUsuario()
             });
         }
     }
@@ -87,6 +108,9 @@ private Usuario meuUsuario;
         ));
         jScrollPane1.setViewportView(jTable1);
 
+        setClosable(true);
+        setIconifiable(true);
+        setMaximizable(true);
         setTitle("Gerenciamento de Usuarios");
 
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Formulário"));
@@ -208,6 +232,11 @@ private Usuario meuUsuario;
                 "ID", "Nome", "Email", "Perfil"
             }
         ));
+        tblUsuarios.addMouseListener(new java.awt.event.MouseAdapter() {
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                tblUsuariosMouseClicked(evt);
+            }
+        });
         jScrollPane2.setViewportView(tblUsuarios);
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -235,52 +264,117 @@ private Usuario meuUsuario;
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
-        // TODO add your handling code here:
+        if (meuUsuario == null) {
+            JOptionPane.showMessageDialog(this, "Selecione um usuário na tabela!");
+            return;
+        }
         meuUsuario.setNomeUsuario(txtNome.getText());
         meuUsuario.setEmailUsuario(txtEmail.getText());
         meuUsuario.setSenhaUsuario(txtSenha.getText());
         
+        // Metodo para saber se os botões de funcionario e adm foram selecionados
+        if (tbtnFuncionario.isSelected()) {
+            meuUsuario.setPerfilUsuario("Funcionário");
+        } else if (tbtnADM.isSelected()) {
+            meuUsuario.setPerfilUsuario("Administrador");
+        } else {
+            JOptionPane.showMessageDialog(this, "Selecione um perfil!");
+            return;
+        }
+
         UsuarioDAO dao = new UsuarioDAO();
         dao.update(meuUsuario);
-        
         limpar();
         preencherTabela();
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void btnSalvarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSalvarActionPerformed
-        // TODO add your handling code here:
-        Usuario meuUsuario = new Usuario();
-        
-        // Definir os valores dos atributos a partir do formulario
-        meuUsuario.setNomeUsuario(txtNome.getText());
-        meuUsuario.setEmailUsuario(txtEmail.getText());
-        meuUsuario.setSenhaUsuario(txtSenha.getText());
-        
-        // Instanciar um objeto da classe ClienteDAO
+        Usuario novoUsuario = new Usuario();
+
+        novoUsuario.setNomeUsuario(txtNome.getText());
+        novoUsuario.setEmailUsuario(txtEmail.getText());
+        novoUsuario.setSenhaUsuario(txtSenha.getText());
+
+        if (tbtnFuncionario.isSelected()) {
+
+            novoUsuario.setPerfilUsuario("Funcionário");
+
+        } else if (tbtnADM.isSelected()) {
+
+            novoUsuario.setPerfilUsuario("Administrador");
+
+        } else {
+
+            JOptionPane.showMessageDialog(this, "Selecione um perfil!");
+            return;
+        }
+
         UsuarioDAO dao = new UsuarioDAO();
-        dao.create(meuUsuario);
-        
+
+        dao.create(novoUsuario);
+
         limpar();
         preencherTabela();
     }//GEN-LAST:event_btnSalvarActionPerformed
 
     private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
-        // TODO add your handling code here:
-        int opcao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir?");
-        
-        if(opcao == JOptionPane.YES_OPTION){
-            UsuarioDAO dao = new UsuarioDAO();
-            dao.destroy(meuUsuario);
+        if (meuUsuario == null) {
+            JOptionPane.showMessageDialog(this,
+                    "Selecione um usuário na tabela!");
+            return;
         }
-        
-        limpar();
-        preencherTabela();
+        int opcao = JOptionPane.showConfirmDialog(
+                this,
+                "Tem certeza que deseja excluir este usuário?",
+                "Confirmar exclusão",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (opcao == JOptionPane.YES_OPTION) {
+            UsuarioDAO dao = new UsuarioDAO();
+            boolean excluido = dao.destroy(meuUsuario);
+            if (excluido) {
+                limpar();
+                preencherTabela();
+            }
+        }
     }//GEN-LAST:event_btnExcluirActionPerformed
 
     private void btnLimparActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnLimparActionPerformed
         // TODO add your handling code here:
         limpar();
     }//GEN-LAST:event_btnLimparActionPerformed
+
+    private void tblUsuariosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblUsuariosMouseClicked
+        int linha = tblUsuarios.getSelectedRow();
+        if (linha != -1) {
+
+            int id = Integer.parseInt(
+                    tblUsuarios.getValueAt(linha, 0).toString()
+            );
+            UsuarioDAO dao = new UsuarioDAO();
+            meuUsuario = dao.read(id);
+
+            if (meuUsuario != null) {
+
+                // Preencher formulário
+                txtNome.setText(meuUsuario.getNomeUsuario());
+                txtEmail.setText(meuUsuario.getEmailUsuario());
+                txtSenha.setText(meuUsuario.getSenhaUsuario());
+
+                // Selecionar perfil
+                if ("Funcionário".equals(meuUsuario.getPerfilUsuario())) {
+                    tbtnFuncionario.setSelected(true);
+
+                } else if ("Administrador".equals(meuUsuario.getPerfilUsuario())) {
+                    tbtnADM.setSelected(true);
+                }
+            }
+            btnSalvar.setEnabled(false);
+            btnEditar.setEnabled(true);
+            btnExcluir.setEnabled(true);
+        }
+    }//GEN-LAST:event_tblUsuariosMouseClicked
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables

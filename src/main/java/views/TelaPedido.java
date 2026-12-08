@@ -8,6 +8,8 @@ package views;
  *
  * @author Aluno
  */
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import model.bean.Pedido;
@@ -24,6 +26,23 @@ public class TelaPedido extends javax.swing.JInternalFrame {
      */
     public TelaPedido() {
         initComponents();
+        txtQuantidade.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                calcularValorTotal();
+            }
+        });
+
+        txtPrecoKg.addKeyListener(new java.awt.event.KeyAdapter() {
+            @Override
+            public void keyReleased(java.awt.event.KeyEvent evt) {
+                calcularValorTotal();
+            }
+        });
+        cmbStatus.removeAllItems();
+        cmbStatus.addItem("Reservado");
+        cmbStatus.addItem("Pendente");
+        cmbStatus.addItem("Retirado");
         preencherTabela();
         preencherUsuario();
         preencherCliente();
@@ -32,10 +51,15 @@ public class TelaPedido extends javax.swing.JInternalFrame {
 
     // Metodo para limpar a tela
     public void limpar() {
-        txtStatus.setText("");
+        txtNomeProduto.setText("");
         txtRetirada.setText("");
         txtObservacao.setText("");
+        txtQuantidade.setText("");
+        txtPrecoKg.setText("");
+        txtValorTotal.setText("");
         cmbUsuario.setSelectedIndex(0);
+        cmbCliente.setSelectedIndex(0);
+        cmbStatus.setSelectedIndex(0);
         
         tblPedidos.clearSelection();
         btnSalvar.setEnabled(true);
@@ -51,11 +75,40 @@ public class TelaPedido extends javax.swing.JInternalFrame {
         for(Pedido p : dao.read()){
             dtm.addRow(new Object[]{
                 p.getIdPedido(),
-                p.getStatusPedido(),
+                p.getNomeProduto(),
                 p.getDataHoraRetirada(),
-                p.getObservacoes(),
-                p.getUsuario()
+                p.getQuantidade(),
+                p.getPrecoKG(),
+                p.getValorTotal(),
+                p.getCliente(),
+                p.getUsuario(),
+                p.getStatusPedido(),
+                p.getObservacoes()
             });
+        }
+    }
+    
+    public void calcularValorTotal() {
+        try {
+            String quantidadeTexto = txtQuantidade.getText().trim();
+            String precoTexto = txtPrecoKg.getText().trim().replace(",", ".");
+
+            if (quantidadeTexto.isEmpty() || precoTexto.isEmpty()) {
+                txtValorTotal.setText("");
+                return;
+            }
+
+            double quantidade = Double.parseDouble(quantidadeTexto);
+            double precoKg = Double.parseDouble(
+                txtPrecoKg.getText().trim().replace(",", ".")
+            );
+
+            double total = quantidade * precoKg;
+
+            txtValorTotal.setText(String.format("%.2f", total));
+
+        } catch (NumberFormatException e) {
+            txtValorTotal.setText("");
         }
     }
     
@@ -88,11 +141,11 @@ public class TelaPedido extends javax.swing.JInternalFrame {
         jLabel1 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
         jTextArea1 = new javax.swing.JTextArea();
+        txtStatus = new javax.swing.JTextField();
         jPanel1 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        txtStatus = new javax.swing.JTextField();
         txtRetirada = new javax.swing.JTextField();
         btnSalvar = new javax.swing.JButton();
         btnExcluir = new javax.swing.JButton();
@@ -104,8 +157,15 @@ public class TelaPedido extends javax.swing.JInternalFrame {
         cmbUsuario = new javax.swing.JComboBox<>();
         jLabel6 = new javax.swing.JLabel();
         cmbCliente = new javax.swing.JComboBox<>();
-        txtIDProduto = new javax.swing.JTextField();
+        txtNomeProduto = new javax.swing.JTextField();
         jLabel7 = new javax.swing.JLabel();
+        jLabel8 = new javax.swing.JLabel();
+        txtQuantidade = new javax.swing.JTextField();
+        jLabel9 = new javax.swing.JLabel();
+        txtValorTotal = new javax.swing.JTextField();
+        cmbStatus = new javax.swing.JComboBox<>();
+        jLabel10 = new javax.swing.JLabel();
+        txtPrecoKg = new javax.swing.JTextField();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblPedidos = new javax.swing.JTable();
 
@@ -124,11 +184,11 @@ public class TelaPedido extends javax.swing.JInternalFrame {
         jPanel1.setBorder(javax.swing.BorderFactory.createTitledBorder("Formulário"));
         jPanel1.setName("Formulário"); // NOI18N
 
-        jLabel2.setText("Descrição");
+        jLabel2.setText("Observação");
 
-        jLabel3.setText("Status do Pedido");
+        jLabel3.setText("Status");
 
-        jLabel4.setText("Hora da Retirada");
+        jLabel4.setText("Data H. Retirada");
 
         txtRetirada.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
@@ -170,15 +230,33 @@ public class TelaPedido extends javax.swing.JInternalFrame {
 
         jLabel5.setText("Usuario");
 
-        jLabel6.setText("Cliente");
-
-        txtIDProduto.addActionListener(new java.awt.event.ActionListener() {
+        cmbUsuario.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
-                txtIDProdutoActionPerformed(evt);
+                cmbUsuarioActionPerformed(evt);
             }
         });
 
-        jLabel7.setText("ID do Produto");
+        jLabel6.setText("Cliente");
+
+        cmbCliente.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                cmbClienteActionPerformed(evt);
+            }
+        });
+
+        txtNomeProduto.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                txtNomeProdutoActionPerformed(evt);
+            }
+        });
+
+        jLabel7.setText("Nome Produto");
+
+        jLabel8.setText("Quantidade");
+
+        jLabel9.setText("Valor Total");
+
+        jLabel10.setText("Preco por kg");
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -193,67 +271,83 @@ public class TelaPedido extends javax.swing.JInternalFrame {
                         .addComponent(btnEditar)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(btnExcluir)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
                         .addComponent(btnSalvar))
                     .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGap(44, 44, 44)
                         .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                            .addComponent(jLabel5)
-                            .addComponent(jLabel2)
-                            .addComponent(jLabel6))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(cmbUsuario, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(cmbCliente, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jScrollPane3)))
-                    .addGroup(jPanel1Layout.createSequentialGroup()
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel1Layout.createSequentialGroup()
-                                .addGap(21, 21, 21)
-                                .addComponent(jLabel7))
+                            .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addGroup(jPanel1Layout.createSequentialGroup()
+                                    .addGap(15, 15, 15)
+                                    .addComponent(jLabel7))
+                                .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                    .addContainerGap()
+                                    .addComponent(jLabel8)))
                             .addGroup(jPanel1Layout.createSequentialGroup()
                                 .addContainerGap()
-                                .addComponent(jLabel3)))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(txtStatus)
-                            .addComponent(txtIDProduto))))
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel10)
+                                    .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel5, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel3, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel2, javax.swing.GroupLayout.Alignment.TRAILING))))
+                        .addGap(12, 12, 12)
+                        .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(cmbCliente, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(cmbUsuario, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(cmbStatus, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addComponent(jScrollPane3, javax.swing.GroupLayout.DEFAULT_SIZE, 340, Short.MAX_VALUE)
+                            .addComponent(txtNomeProduto)
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel1Layout.createSequentialGroup()
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                                    .addComponent(txtQuantidade, javax.swing.GroupLayout.DEFAULT_SIZE, 106, Short.MAX_VALUE)
+                                    .addComponent(txtPrecoKg))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                    .addComponent(jLabel9, javax.swing.GroupLayout.Alignment.TRAILING)
+                                    .addComponent(jLabel4, javax.swing.GroupLayout.Alignment.TRAILING))
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                                    .addComponent(txtRetirada, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE)
+                                    .addComponent(txtValorTotal))))
+                        .addGap(0, 0, Short.MAX_VALUE)))
                 .addContainerGap())
-            .addGroup(jPanel1Layout.createSequentialGroup()
-                .addContainerGap()
-                .addComponent(jLabel4)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(txtRetirada)
-                .addGap(7, 7, 7))
         );
         jPanel1Layout.setVerticalGroup(
             jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(txtIDProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(txtNomeProduto, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jLabel7))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jLabel3)
-                    .addComponent(txtStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(txtQuantidade, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel8)
                     .addComponent(jLabel4)
                     .addComponent(txtRetirada, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel2))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(cmbUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5))
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel9)
+                    .addComponent(txtValorTotal, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(jLabel10)
+                    .addComponent(txtPrecoKg, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(cmbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel6))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 20, Short.MAX_VALUE)
+                    .addComponent(jLabel6)
+                    .addComponent(cmbCliente, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel5)
+                    .addComponent(cmbUsuario, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
+                    .addComponent(jLabel3)
+                    .addComponent(cmbStatus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addGap(18, 18, 18)
+                .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jLabel2)
+                    .addComponent(jScrollPane3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 16, Short.MAX_VALUE)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(btnLimpar)
                     .addComponent(btnEditar)
@@ -264,13 +358,13 @@ public class TelaPedido extends javax.swing.JInternalFrame {
 
         tblPedidos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null},
-                {null, null, null, null, null, null, null}
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null},
+                {null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID do Produto", "ID do Pedido", "Descrição", "Status", "Hora de Retirada", "Atendente", "Cliente"
+                "ID", "Carne", "H.Retirada", "Quantidade", "Preco por kg", "Valor Total", "Cliente", "Atendente", "Status", "OBS"
             }
         ));
         tblPedidos.addMouseListener(new java.awt.event.MouseAdapter() {
@@ -287,8 +381,8 @@ public class TelaPedido extends javax.swing.JInternalFrame {
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addComponent(jScrollPane2)
+                .addContainerGap())
         );
         layout.setVerticalGroup(
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -296,7 +390,7 @@ public class TelaPedido extends javax.swing.JInternalFrame {
                 .addContainerGap()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 179, Short.MAX_VALUE)
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.DEFAULT_SIZE, 143, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -313,13 +407,35 @@ public class TelaPedido extends javax.swing.JInternalFrame {
         Pedido meuPedido = new Pedido();
         
         // Definir os valores dos atributos a partir do formulario
-        meuPedido.setStatusPedido(txtStatus.getText());
-        meuPedido.setDataHoraRetirada(txtRetirada.getText());
-        meuPedido.setObservacoes(txtObservacao.getText());
+        java.time.format.DateTimeFormatter formato =
+            java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+        java.time.LocalDateTime retirada =
+            java.time.LocalDateTime.parse(
+                txtRetirada.getText().trim(), formato
+            );
+
+        meuPedido.setDataHoraRetirada(
+            retirada.format(
+                java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+            )
+        );
+        meuPedido.setNomeProduto(txtNomeProduto.getText());
+        meuPedido.setQuantidade(Integer.parseInt(txtQuantidade.getText()));
         
-        // Para associação com usuario
+        meuPedido.setPrecoKG(
+            Double.parseDouble(txtPrecoKg.getText().trim().replace(",", "."))
+        );
+
+        meuPedido.setValorTotal(
+            Double.parseDouble(txtValorTotal.getText().trim().replace(",", "."))
+        );
+        
         meuPedido.setUsuario((Usuario)cmbUsuario.getSelectedItem());
         meuPedido.setCliente((Cliente)cmbCliente.getSelectedItem());
+        meuPedido.setStatusPedido(cmbStatus.getSelectedItem().toString());
+        
+        meuPedido.setObservacoes(txtObservacao.getText());
         
         // Instanciar um objeto da classe ClienteDAO
         PedidoDAO dao = new PedidoDAO();
@@ -336,7 +452,7 @@ public class TelaPedido extends javax.swing.JInternalFrame {
 
     private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
         // TODO add your handling code here:
-        int opcao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este Filme?");
+        int opcao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir este Pedido?");
         
         if(opcao == JOptionPane.YES_OPTION) {
             PedidoDAO dao = new PedidoDAO();
@@ -350,43 +466,129 @@ public class TelaPedido extends javax.swing.JInternalFrame {
 
     private void btnEditarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEditarActionPerformed
         // TODO add your handling code here:
-        meuPedido.setStatusPedido(txtStatus.getText());
-        meuPedido.setDataHoraRetirada(txtRetirada.getText());
-        meuPedido.setObservacoes(txtObservacao.getText());
-        
-        PedidoDAO dao = new PedidoDAO();
-        dao.update(meuPedido);
-        
-        limpar();
-        preencherTabela();
+        try {
+            java.time.format.DateTimeFormatter formato =
+                java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+
+            java.time.LocalDateTime retirada =
+                java.time.LocalDateTime.parse(
+                    txtRetirada.getText().trim(), formato
+                );
+
+            meuPedido.setDataHoraRetirada(
+                retirada.format(
+                    java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss")
+                )
+            );
+            meuPedido.setNomeProduto(txtNomeProduto.getText());
+            meuPedido.setObservacoes(txtObservacao.getText());
+
+            // Converter quantidade
+            meuPedido.setQuantidade(
+                Integer.parseInt(txtQuantidade.getText().trim())
+            );
+
+            // Converter valor total, aceitando vírgula ou ponto
+            String preco = txtPrecoKg.getText()
+                    .trim()
+                    .replace(",", ".");
+            
+            String valor = txtValorTotal.getText()
+                    .trim()
+                    .replace(",", ".");
+
+            if (preco.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Informe o preco por kg!");
+                return;
+            }
+            if (valor.isEmpty()) {
+                JOptionPane.showMessageDialog(this,
+                        "Informe o valor total!");
+                return;
+            }
+            
+            meuPedido.setPrecoKG(Double.parseDouble(preco));
+            meuPedido.setValorTotal(Double.parseDouble(valor));
+
+            // Atualizar os ComboBoxes
+            meuPedido.setStatusPedido(
+                cmbStatus.getSelectedItem().toString()
+            );
+
+            meuPedido.setUsuario(
+                (Usuario) cmbUsuario.getSelectedItem()
+            );
+
+            meuPedido.setCliente(
+                (Cliente) cmbCliente.getSelectedItem()
+            );
+
+            // Atualizar no banco
+            PedidoDAO dao = new PedidoDAO();
+            dao.update(meuPedido);
+
+            limpar();
+            preencherTabela();
+
+        } catch (NumberFormatException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Verifique a quantidade, preco e o valor total informados!");
+
+        } catch (NullPointerException ex) {
+            JOptionPane.showMessageDialog(this,
+                    "Selecione um pedido, usuário, cliente e status!");
+        }
     }//GEN-LAST:event_btnEditarActionPerformed
 
     private void tblPedidosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblPedidosMouseClicked
         // TODO add your handling code here:
         int linha = tblPedidos.getSelectedRow();
-        
-        if(linha != -1){
+        if (linha != -1) {
             String id = tblPedidos.getValueAt(linha, 0).toString();
             PedidoDAO dao = new PedidoDAO();
-            
             meuPedido = dao.read(Integer.parseInt(id));
-            
-            txtStatus.setText(meuPedido.getStatusPedido());
-            txtRetirada.setText(meuPedido.getDataHoraRetirada());
-            txtObservacao.setText(meuPedido.getObservacoes());
-            
-            cmbUsuario.setSelectedItem(meuPedido.getUsuario());
-            cmbCliente.setSelectedItem(meuPedido.getCliente());
-            
-            btnSalvar.setEnabled(false);
-            btnEditar.setEnabled(true);
-            btnExcluir.setEnabled(true);
+
+            if (meuPedido != null) {
+
+                txtNomeProduto.setText(meuPedido.getNomeProduto());
+                DateTimeFormatter formatoBanco = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+                DateTimeFormatter formatoTela = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
+                LocalDateTime data = LocalDateTime.parse(meuPedido.getDataHoraRetirada(), formatoBanco);
+                txtRetirada.setText(data.format(formatoTela));
+                txtQuantidade.setText(
+                    String.valueOf(meuPedido.getQuantidade())
+                );
+                txtPrecoKg.setText(
+                    String.valueOf(meuPedido.getPrecoKG())
+                );
+                txtValorTotal.setText(
+                    String.valueOf(meuPedido.getValorTotal())
+                );
+
+                cmbCliente.setSelectedItem(meuPedido.getCliente());
+                cmbUsuario.setSelectedItem(meuPedido.getUsuario());
+                cmbStatus.setSelectedItem(meuPedido.getStatusPedido());
+                txtObservacao.setText(meuPedido.getObservacoes());
+
+                btnSalvar.setEnabled(false);
+                btnEditar.setEnabled(true);
+                btnExcluir.setEnabled(true);
+            }
         }
     }//GEN-LAST:event_tblPedidosMouseClicked
 
-    private void txtIDProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtIDProdutoActionPerformed
+    private void txtNomeProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_txtNomeProdutoActionPerformed
         // TODO add your handling code here:
-    }//GEN-LAST:event_txtIDProdutoActionPerformed
+    }//GEN-LAST:event_txtNomeProdutoActionPerformed
+
+    private void cmbClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbClienteActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbClienteActionPerformed
+
+    private void cmbUsuarioActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_cmbUsuarioActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_cmbUsuarioActionPerformed
 
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
@@ -395,23 +597,30 @@ public class TelaPedido extends javax.swing.JInternalFrame {
     private javax.swing.JButton btnLimpar;
     private javax.swing.JButton btnSalvar;
     private javax.swing.JComboBox<Cliente> cmbCliente;
+    private javax.swing.JComboBox<String> cmbStatus;
     private javax.swing.JComboBox<Usuario> cmbUsuario;
     private javax.swing.JLabel jLabel1;
+    private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
+    private javax.swing.JLabel jLabel8;
+    private javax.swing.JLabel jLabel9;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JTextArea jTextArea1;
     private javax.swing.JTable tblPedidos;
-    private javax.swing.JTextField txtIDProduto;
+    private javax.swing.JTextField txtNomeProduto;
     private javax.swing.JTextArea txtObservacao;
+    private javax.swing.JTextField txtPrecoKg;
+    private javax.swing.JTextField txtQuantidade;
     private javax.swing.JTextField txtRetirada;
     private javax.swing.JTextField txtStatus;
+    private javax.swing.JTextField txtValorTotal;
     // End of variables declaration//GEN-END:variables
 }

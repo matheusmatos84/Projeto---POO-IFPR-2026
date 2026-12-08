@@ -89,11 +89,11 @@ public class UsuarioDAO {
             rs = stmt.executeQuery();
             if (rs.next()){
                 Usuario u = new Usuario();
-                u.setIdUsuario(rs.getInt("id_usuario"));
-                u.setNomeUsuario(rs.getString("nome"));
-                u.setEmailUsuario(rs.getString("email"));
-                u.setSenhaUsuario(rs.getString("senha"));
-                u.setPerfilUsuario(rs.getString("perfil_usuario"));
+                u.setIdUsuario(rs.getInt("idUsuario"));
+                u.setNomeUsuario(rs.getString("nomeUsuario"));
+                u.setEmailUsuario(rs.getString("emailUsuario"));
+                u.setSenhaUsuario(rs.getString("senhaUsuario"));
+                u.setPerfilUsuario(rs.getString("perfilUsuario"));
                 
                 return u;
             }
@@ -131,25 +131,41 @@ public class UsuarioDAO {
         finally {
             Conexao.fecharConexao(con, stmt);
         }
-    }
+    }   
     
-    public void destroy(Usuario u){
+    public boolean destroy(Usuario u) {
         Connection con = Conexao.getConexao();
         PreparedStatement stmt = null;
-        
-        try{
+
+        try {
             String query = "DELETE FROM Usuario WHERE idUsuario = ?";
             stmt = con.prepareStatement(query);
             stmt.setInt(1, u.getIdUsuario());
-            
-            stmt.executeUpdate();
-            
-            JOptionPane.showMessageDialog(null, "Usuario destruido com sucesso!");
-        }
-        catch(SQLException ex) {
-            JOptionPane.showMessageDialog(null, "Falha ao destruir Usuario. ERRO: " + ex.getMessage());
-        }
-        finally {
+
+            int linhas = stmt.executeUpdate();
+
+            if (linhas > 0) {
+                JOptionPane.showMessageDialog(null,
+                        "Usuario destruído com sucesso!");
+                return true;
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Usuario não encontrado!");
+                return false;
+            }
+
+        } catch (SQLException ex) {
+            if ("23000".equals(ex.getSQLState())) {
+                JOptionPane.showMessageDialog(null,
+                        "Não é possível excluir este usuário!\n"
+                        + "Ele possui pedidos cadastrados no sistema.");
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Falha ao destruir Usuario. ERRO: " + ex.getMessage());
+            }
+            return false;
+
+        } finally {
             Conexao.fecharConexao(con, stmt);
         }
     }

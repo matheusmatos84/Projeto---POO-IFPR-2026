@@ -114,7 +114,9 @@ public class TelaPrincipal extends javax.swing.JFrame {
     }// </editor-fold>//GEN-END:initComponents
 
     private void menuGerenciarProdutoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuGerenciarProdutoActionPerformed
-        // TODO add your handling code here:
+        TelaProduto tela = new TelaProduto();
+        tela.setVisible(true);
+        painelPrincipal.add(tela);
     }//GEN-LAST:event_menuGerenciarProdutoActionPerformed
 
     private void menuGerenciarClienteActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_menuGerenciarClienteActionPerformed

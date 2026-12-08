@@ -14,11 +14,11 @@ import model.dao.ClienteDAO;
  * @author Aluno
  */
 public class TelaCliente extends javax.swing.JInternalFrame {
-    
     private Cliente meuCliente;
     /**
      * Creates new form TelaCliente
      */
+    
     public TelaCliente() {
         initComponents();
         preencherTabela();
@@ -29,8 +29,11 @@ public class TelaCliente extends javax.swing.JInternalFrame {
     public void limpar() {
         txtNome.setText("");
         txtTelefone.setText("");
-        
+
         tblCadastrados.clearSelection();
+
+        meuCliente = null;
+
         btnSalvar.setEnabled(true);
         btnEditar.setEnabled(false);
         btnExcluir.setEnabled(false);
@@ -245,20 +248,31 @@ public class TelaCliente extends javax.swing.JInternalFrame {
             btnEditar.setEnabled(true);
             btnExcluir.setEnabled(true);
         }
-        
-        
     }//GEN-LAST:event_tblCadastradosMouseClicked
 
     private void btnExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnExcluirActionPerformed
-        int opcao = JOptionPane.showConfirmDialog(null, "Tem certeza que deseja excluir?");
-        
-        if(opcao == JOptionPane.YES_OPTION){
+        if (meuCliente == null) {
+            JOptionPane.showMessageDialog(null,
+                    "Selecione um cliente na tabela!");
+            return;
+        }
+
+        int opcao = JOptionPane.showConfirmDialog(
+                null,
+                "Tem certeza que deseja excluir o cliente "
+                        + meuCliente.getNome() + "?",
+                "Confirmação",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (opcao == JOptionPane.YES_OPTION) {
+
             ClienteDAO dao = new ClienteDAO();
             dao.destroy(meuCliente);
+
+            preencherTabela();
+            limpar();
         }
-        
-        limpar();
-        preencherTabela();
     }//GEN-LAST:event_btnExcluirActionPerformed
 
 

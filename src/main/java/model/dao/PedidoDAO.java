@@ -10,7 +10,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import model.bean.Pedido;
-import java.sql.Timestamp;
 import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import model.bean.Cliente;
@@ -25,13 +24,20 @@ public class PedidoDAO {
         Connection con = Conexao.getConexao();
         PreparedStatement stmt = null;
         try{
-            String query = "INSERT INTO Pedido (statusPedido, dataHoraRetirada, observacoes, Usuario_idUsuario, Cliente_id_cliente) VALUES(?, ?, ?, ?, ?)";
+            String query = "INSERT INTO pedido "
+                + "(statusPedido, dataHoraRetirada, observacoes, quantidade, "
+                + "precoKg, valorTotal, nomeProduto, Usuario_idUsuario, cliente_id_cliente) "
+                + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
             stmt = con.prepareStatement(query);
             stmt.setString(1, p.getStatusPedido());
             stmt.setString(2, p.getDataHoraRetirada());
             stmt.setString(3, p.getObservacoes());
-            stmt.setInt(4, p.getUsuario().getIdUsuario()); // Associação com a classe usuario
-            stmt.setInt(5, p.getCliente().getIdCliente()); // Associação com a classe cliente
+            stmt.setInt(4, p.getQuantidade());
+            stmt.setDouble(5, p.getPrecoKG());
+            stmt.setDouble(6, p.getValorTotal());
+            stmt.setString(7, p.getNomeProduto());
+            stmt.setInt(8, p.getUsuario().getIdUsuario()); // Associação com a classe usuario
+            stmt.setInt(9, p.getCliente().getIdCliente()); // Associação com a classe cliente
             
             stmt.executeUpdate();
             
@@ -62,14 +68,18 @@ public class PedidoDAO {
                 p.setStatusPedido(rs.getString("statusPedido"));
                 p.setDataHoraRetirada(rs.getString("dataHoraRetirada"));
                 p.setObservacoes(rs.getString("observacoes"));
+                p.setQuantidade(rs.getInt("quantidade"));
+                p.setPrecoKG(rs.getDouble("precoKG"));
+                p.setValorTotal(rs.getDouble("valorTotal"));
+                p.setNomeProduto(rs.getString("nomeProduto"));
                 
                 // Definir os atributos da associação(fk)
                 UsuarioDAO daoUsuario = new UsuarioDAO();
-                Usuario u = daoUsuario.read(rs.getInt("idUsuario"));
+                Usuario u = daoUsuario.read(rs.getInt("Usuario_idUsuario"));
                 p.setUsuario(u);
                 
                 ClienteDAO daoCliente = new ClienteDAO();
-                Cliente c = daoCliente.read(rs.getInt("id_cliente"));
+                Cliente c = daoCliente.read(rs.getInt("cliente_id_cliente"));
                 p.setCliente(c);
                 
                 listaPedidos.add(p);
@@ -93,7 +103,7 @@ public class PedidoDAO {
         try {
             String query = "SELECT * FROM Pedido WHERE idPedido = ?";
             stmt = con.prepareStatement(query);
-            
+            stmt.setInt(1, id);
             rs = stmt.executeQuery();
             while(rs.next()){
                 Pedido p = new Pedido();
@@ -101,21 +111,25 @@ public class PedidoDAO {
                 p.setStatusPedido(rs.getString("statusPedido"));
                 p.setDataHoraRetirada(rs.getString("dataHoraRetirada"));
                 p.setObservacoes(rs.getString("observacoes"));
+                p.setQuantidade(rs.getInt("quantidade"));
+                p.setPrecoKG(rs.getDouble("precoKG"));
+                p.setValorTotal(rs.getDouble("valorTotal"));
+                p.setNomeProduto(rs.getString("nomeProduto"));
                 
                 // Definir os atributos da associação(fk)
                 UsuarioDAO daoUsuario = new UsuarioDAO();
-                Usuario u = daoUsuario.read(rs.getInt("idUsuario"));
+                Usuario u = daoUsuario.read(rs.getInt("Usuario_idUsuario"));
                 p.setUsuario(u);
-                
+
                 ClienteDAO daoCliente = new ClienteDAO();
-                Cliente c = daoCliente.read(rs.getInt("id_cliente"));
+                Cliente c = daoCliente.read(rs.getInt("cliente_id_cliente"));
                 p.setCliente(c);
                 
                 return p;
             }
         }
         catch(SQLException ex) {
-            JOptionPane.showMessageDialog(null, "Falha ao consultar Usuarios. ERRO: " + ex.getMessage());
+            JOptionPane.showMessageDialog(null, "Falha ao consultar Pedidos. ERRO: " + ex.getMessage());
         }
         finally {
             Conexao.fecharConexao(con, stmt, rs);
@@ -129,19 +143,35 @@ public class PedidoDAO {
         PreparedStatement stmt = null;
         
         try{
-            String query = "UPDATE Pedido SET statusPedido = ?, dataHoraRetirada = ?, observacoes = ? WHERE idPedido = ?";
+            String query = "UPDATE Pedido SET "
+            + "statusPedido = ?, "
+            + "dataHoraRetirada = ?, "
+            + "observacoes = ?, "
+            + "quantidade = ?, "
+            + "precoKG = ?, "
+            + "valorTotal = ?, "
+            + "nomeProduto = ?, "
+            + "Usuario_idUsuario = ?, "
+            + "cliente_id_cliente = ? "
+            + "WHERE idPedido = ?";
             stmt = con.prepareStatement(query);
             stmt.setString(1, p.getStatusPedido());
             stmt.setString(2, p.getDataHoraRetirada());
             stmt.setString(3, p.getObservacoes());
-            stmt.setInt(6, p.getIdPedido());
+            stmt.setInt(4, p.getQuantidade());
+            stmt.setDouble(5, p.getPrecoKG());
+            stmt.setDouble(6, p.getValorTotal());
+            stmt.setString(7, p.getNomeProduto());
+            stmt.setInt(8, p.getUsuario().getIdUsuario());
+            stmt.setInt(9, p.getCliente().getIdCliente());
+            stmt.setInt(10, p.getIdPedido());
             
             stmt.executeUpdate();
             
-            JOptionPane.showMessageDialog(null, "Usuario atualizado com sucesso!");
+            JOptionPane.showMessageDialog(null, "Pedido atualizado com sucesso!");
         }
         catch(SQLException ex) {
-            JOptionPane.showMessageDialog(null, "Falha ao atualizar Usuario. ERRO: " + ex.getMessage());
+            JOptionPane.showMessageDialog(null, "Falha ao atualizar Pedido. ERRO: " + ex.getMessage());
         }
         finally {
             Conexao.fecharConexao(con, stmt);

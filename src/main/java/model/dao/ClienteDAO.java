@@ -121,24 +121,36 @@ public class ClienteDAO {
             Conexao.fecharConexao(con, stmt);
         }
     }
-    
-    public void destroy(Cliente c){
+      
+    public void destroy(Cliente c) {
+
         Connection con = Conexao.getConexao();
         PreparedStatement stmt = null;
-        
-        try{
+
+        try {
             String query = "DELETE FROM cliente WHERE id_cliente = ?";
             stmt = con.prepareStatement(query);
             stmt.setInt(1, c.getIdCliente());
-            
-            stmt.executeUpdate();
-            
-            JOptionPane.showMessageDialog(null, "Cliente destruido com sucesso!");
-        }
-        catch(SQLException ex) {
-            JOptionPane.showMessageDialog(null, "Falha ao destruir Cliente. ERRO: " + ex.getMessage());
-        }
-        finally {
+
+            int linhas = stmt.executeUpdate();
+
+            if (linhas > 0) {
+                JOptionPane.showMessageDialog(null,
+                        "Cliente excluído com sucesso!");
+            }
+
+        } catch (SQLException ex) {
+
+            if ("23000".equals(ex.getSQLState())) {
+                JOptionPane.showMessageDialog(null,
+                        "Não é possível excluir este cliente!\n"
+                        + "Ele possui pedidos cadastrados no sistema.");
+            } else {
+                JOptionPane.showMessageDialog(null,
+                        "Falha ao destruir Cliente: " + ex.getMessage());
+            }
+
+        } finally {
             Conexao.fecharConexao(con, stmt);
         }
     }

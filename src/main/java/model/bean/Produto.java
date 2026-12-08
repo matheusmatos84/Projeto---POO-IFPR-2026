@@ -1,18 +1,65 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
+
 package model.bean;
 
-/**
- *
- * @author Aluno
- */
 public class Produto {
+
     private int idProduto;
     private int quantidadeProd;
     private String descricaoProd;
     private String nomeProd;
-    private String precoProd;
-    private boolean ativo;
+    private double precoProd;
+    private double valorTotal;
+
+    public int getIdProduto() {
+        return idProduto;
+    }
+
+    public void setIdProduto(int idProduto) {
+        this.idProduto = idProduto;
+    }
+
+    public int getQuantidadeProd() {
+        return quantidadeProd;
+    }
+
+    public void setQuantidadeProd(int quantidadeProd) {
+        this.quantidadeProd = quantidadeProd;
+    }
+
+    public String getDescricaoProd() {
+        return descricaoProd;
+    }
+
+    public void setDescricaoProd(String descricaoProd) {
+        this.descricaoProd = descricaoProd;
+    }
+
+    public String getNomeProd() {
+        return nomeProd;
+    }
+
+    public void setNomeProd(String nomeProd) {
+        this.nomeProd = nomeProd;
+    }
+
+    public double getPrecoProd() {
+        return precoProd;
+    }
+
+    public void setPrecoProd(double precoProd) {
+        this.precoProd = precoProd;
+    }
+
+    public double getValorTotal() {
+        return valorTotal;
+    }
+
+    public void setValorTotal(double valorTotal) {
+        this.valorTotal = valorTotal;
+    }
+    
+    @Override
+    public String toString() {
+        return nomeProd;
+    }
 }
